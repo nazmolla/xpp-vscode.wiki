@@ -1,0 +1,1 @@
+F&O Studio for VS Code · [Marketplace](https://marketplace.visualstudio.com/items?itemName=MNazmi.xpp-vscode) · [Issues](https://github.com/nazmolla/xpp-vscode/issues/new/choose) · [Changelog](https://github.com/nazmolla/xpp-vscode/blob/main/CHANGELOG.md) · Apache-2.0

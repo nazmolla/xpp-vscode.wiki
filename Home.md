@@ -1,48 +1,86 @@
 # F&O Studio for VS Code
 
-**F&O Studio** brings Dynamics 365 Finance & Operations (D365FO) X++ development to VS Code, without Visual Studio, with Copilot built in. It uses the same metadata API, compiler (xppc, LabelC), best-practice checker, packaging script and debugger proxy as Visual Studio's Dynamics 365 tools, so models and projects move between the two tools unchanged.
+F&O Studio brings Dynamics 365 Finance & Operations (X++) development to VS Code, without Visual Studio, with Copilot built in. It uses Microsoft's own metadata API, compiler (xppc, LabelC, reportsc), best-practice checker (xppbp), packaging script and debugger proxy, so projects and models move between F&O Studio and Visual Studio unchanged.
 
-- Marketplace: [MNazmi.xpp-vscode](https://marketplace.visualstudio.com/items?itemName=MNazmi.xpp-vscode)
-- Source: [nazmolla/xpp-vscode](https://github.com/nazmolla/xpp-vscode)
-- Full feature list: [docs/FEATURES.md](https://github.com/nazmolla/xpp-vscode/blob/main/docs/FEATURES.md)
+- Install: [Visual Studio Marketplace, MNazmi.xpp-vscode](https://marketplace.visualstudio.com/items?itemName=MNazmi.xpp-vscode)
+- Source and issues: [nazmolla/xpp-vscode](https://github.com/nazmolla/xpp-vscode)
+- What's new: [Changelog](https://github.com/nazmolla/xpp-vscode/blob/main/CHANGELOG.md)
 
 ![Application Explorer](images/aot.png)
 
-## Where to start
+## New here
 
-| If you want to… | Read |
+1. [Getting Started](Getting-Started): install, connect an environment, open a project.
+2. [Scenario: Set up a new developer machine](Scenario-Set-Up-a-New-Developer-Machine)
+3. [Scenario: Onboard to an existing codebase](Scenario-Onboard-to-an-Existing-Codebase)
+4. [Command Reference](Command-Reference), [Settings Reference](Settings-Reference), [Glossary](Glossary), [FAQ](FAQ)
+
+## Scenarios (end to end)
+
+| Goal | Page |
 | --- | --- |
-| Install it and connect to an environment | [[Getting Started]] |
-| Find and open elements, work with projects and models | [[Application Explorer and Projects]] |
-| Create classes, tables, forms, or whole patterns with wizards | [[Creating Elements and Wizards]] |
-| Edit element properties and nodes, preview forms | [[Element Designer]] |
-| Write X++: navigation, completion, Chain of Command | [[Code Editing and Code Intelligence]] |
-| Build reports and lay out precision designs | [[Reports and Report Designer]] |
-| Build, run tests, deploy and sync | [Build, Test and Deploy](Build-Test-and-Deploy) |
-| Debug on a UDE or the local AOS | [[Debugging]] |
-| Browse table data and run SQL | [[Data and SQL]] |
-| Find performance problems, read traces | [[Performance and Trace Analysis]] |
-| Review changes, prepare a release, check an upgrade | [Review, Release and Upgrades](Review-Release-and-Upgrades) |
-| Analyze roles, licenses and segregation of duties | [[Security and Licensing]] |
-| Use the Copilot agents | [[Copilot Agents]] |
-| Know what Copilot can do through the agent tools | [[MCP Agent Tools]] |
-| Configure F&O Studio | [[Settings]] |
-| Understand how it works inside | [[Architecture]] |
-| Build it from source or contribute | [[Building from Source]] |
-| Fix a problem | [[Troubleshooting]] |
-| Compare with Visual Studio | [[Compared with Visual Studio]] |
+| Set up a machine | [Set up a new developer machine](Scenario-Set-Up-a-New-Developer-Machine) |
+| Find out where an error comes from and fix it | [From error message to fix](Scenario-From-Error-Message-to-Fix) |
+| Make a slow process fast | [Performance tuning a slow process](Scenario-Performance-Tuning-a-Slow-Process) |
+| Add fields and controls to standard objects | [Extend a standard form and table](Scenario-Extend-a-Standard-Form-and-Table) |
+| Deliver a new feature | [Build a feature end to end](Scenario-Build-a-Feature-End-to-End) |
+| Create and run a batch job | [Batch job end to end](Scenario-Batch-Job-End-to-End) |
+| Expose data to another system | [Expose data to an integration](Scenario-Expose-Data-to-an-Integration) |
+| Step through standard code | [Debug standard code on a UDE](Scenario-Debug-Standard-Code-on-UDE) |
+| Release | [Prepare and ship a release](Scenario-Prepare-and-Ship-a-Release) |
+| Move to a new application version | [Upgrade to a new version](Scenario-Upgrade-to-a-New-Version) |
+| Build a report from a paper form | [Report from a scanned document](Scenario-Report-from-a-Scanned-Document) |
+| Design a role at the lowest license | [Design a security role and reduce license cost](Scenario-Design-a-Security-Role-and-Reduce-License-Cost) |
+| Explain a record's values | [Investigate why a record looks wrong](Scenario-Investigate-Why-a-Record-Looks-Wrong) |
+| Let Copilot change code without risk | [Work safely with Copilot](Scenario-Work-Safely-with-Copilot) |
+| Review a colleague's change | [Review a pull request](Scenario-Review-a-Pull-Request) |
+| Join a team | [Onboard to an existing codebase](Scenario-Onboard-to-an-Existing-Codebase) |
+| Set up source control and pipelines | [Set up ALM for a team](Scenario-Set-Up-ALM-for-a-Team) |
+| Take a work item to production | [From work item to deployed change](Scenario-From-Work-Item-to-Deployed-Change) |
+
+## Features
+
+**Environments:** [Connect to Environment](Connect-to-Environment) · [Select Environment](Select-Environment) · [Cloud-hosted and VHD](Cloud-Hosted-and-VHD-Environments) · [Version drift guard](Version-Drift-Guard) · [Open Team Repository](Open-Team-Repository) · [Visual Studio side by side](Visual-Studio-Side-by-Side) · [Power Platform CLI](Power-Platform-CLI) · [Sign-in](Sign-In-and-Authentication)
+
+**Application Explorer and projects:** [Application Explorer](Application-Explorer) · [Open Element](Open-Element) · [D365FO projects](D365FO-Projects) · [Solution view and C# references](Solution-View-and-CSharp-References) · [Models and dependencies](Models-and-Model-Dependencies) · [Export and import projects](Export-and-Import-Projects) · [Drag and drop](Drag-and-Drop) · [Element history](Element-History) · [Compare code and metadata](Compare-Code-and-Metadata) · [Copy name and open in browser](Copy-Name-and-Open-in-Browser)
+
+**Designers:** [Element designer](Element-Designer) · [Properties grid and pickers](Properties-Grid-and-Pickers) · [Form designer and preview](Form-Designer-and-Preview) · [Form layout and extensions](Form-Layout-and-Form-Extensions) · [Event handlers](Event-Handlers) · [Label editor](Label-Editor) · [Label tools](Label-Tools) · [Entity relationship diagram](Entity-Relationship-Diagram) · [Hierarchy and reference diagrams](Hierarchy-and-Reference-Diagrams)
+
+**Code:** [X++ code view](XPP-Code-View) · [Go to Definition](Go-to-Definition) · [Find All References](Find-All-References) · [Implementations and Chain of Command](Implementations-and-Chain-of-Command) · [Code lens](Code-Lens) · [Completion and signature help](Completion-and-Signature-Help) · [Hover](Hover) · [Syntax check and obsolete warnings](Syntax-Check-and-Obsolete-Warnings) · [Formatting and folding](Formatting-and-Folding) · [Call and type hierarchy](Call-and-Type-Hierarchy) · [Outline and workspace symbols](Outline-and-Workspace-Symbols) · [Code intelligence settings](Code-Intelligence-Settings) · [Rename and refactoring](Rename-and-Refactoring) · [Snippets](Snippets)
+
+**Creating elements:** [New Element](New-Element) · [Create Extension](Create-Extension) · [Create Code Extension](Create-Code-Extension) · Wizards: [Batch job](Wizard-Batch-Job), [Report](Wizard-Report), [Approval workflow](Wizard-Approval-Workflow), [Custom service](Wizard-Custom-Service), [Business event](Wizard-Business-Event), [Number sequence](Wizard-Number-Sequence), [Feature management](Wizard-Feature-Management), [Data entity](Wizard-Data-Entity), [Table with form](Wizard-Table-with-Form)
+
+**Productivity:** [Search Code](Search-Code) · [Find Similar Implementations](Find-Similar-Implementations) · [Find Message Source](Find-Message-Source) · [Quick fixes](Quick-Fixes) · [Run Snippet](Run-Snippet) · [Generate SysTest class](Generate-SysTest-Class) · [Add to Privilege](Add-to-Privilege) · [Find Tag References](Find-Tag-References)
+
+**Build, test, deploy:** [Build project and model](Build-Project-and-Model) · [Compiler diagnostics](Compiler-Diagnostics) · [Build tasks](Build-Tasks) · [Best-practice checks](Best-Practice-Checks) · [Run Tests](Run-Tests) · [Test Explorer](Test-Explorer) · [Deploy to environment](Deploy-to-Environment) · [Synchronize database](Synchronize-Database) · [Create deployment package](Create-Deployment-Package) · [Status bar](Status-Bar)
+
+**Debugging:** [Debugger](Debugger) · [Breakpoints and source mapping](Breakpoints-and-Source-Mapping) · [Debugging standard code](Debugging-Standard-Code) · [Debugging C# code](Debugging-CSharp-Code) · [Debugging on cloud-hosted](Debugging-on-Cloud-Hosted) · [Infolog](Infolog) · [Debugger options](Debugger-Options)
+
+**Data:** [Database access](Database-Access) · [Browse Table Data](Browse-Table-Data) · [SQL query panel](SQL-Query-Panel) · [Explain plan](Explain-Plan) · [Database performance insights](Database-Performance-Insights) · [Open in SSMS](Open-in-SSMS) · [Try Data Entity (OData)](Try-Data-Entity-OData) · [Try Service Operation](Try-Service-Operation)
+
+**Performance:** [Analyze Performance](Analyze-Performance) · [Performance rules reference](Performance-Rules-Reference) · [Analyze Trace](Analyze-Trace) · [Telemetry queries](Telemetry-Queries)
+
+**Review and release:** [Review My Changes](Review-My-Changes) · [Show Changed Elements](Show-Changed-Elements) · [Pre-Deploy Checklist](Pre-Deploy-Checklist) · [Upgrade Readiness](Upgrade-Readiness) · [Standard code drift](Standard-Code-Drift) · [Results view](Results-View)
+
+**Security and licensing:** [Security view](Security-View) · [Analyze License](Analyze-License) · [Who Can Access](Who-Can-Access) · [Find Security Gaps](Find-Security-Gaps) · [Segregation of duties](Segregation-of-Duties) · [Security report](Security-Report)
+
+**Reports:** [Report element designer](Report-Element-Designer) · [Report datasets](Report-Datasets) · [Report Designer](Report-Designer) · [Report preview](Report-Preview) · [Scan overlay and measure](Scan-Overlay-and-Measure) · [Report build](Report-Build)
+
+**AI:** [Copilot agents](Copilot-Agents) · [Agents for developers](Agents-for-Developers) · [Agents for functional consultants](Agents-for-Functional-Consultants) · [MCP agent tools](MCP-Agent-Tools) ([metadata](Agent-Tools-Metadata), [analysis](Agent-Tools-Analysis), [reports](Agent-Tools-Reports), [build and data](Agent-Tools-Build-and-Data)) · [Copilot Activity](Copilot-Activity) · [Checkpoints and scope](Copilot-Checkpoints-and-Scope) · [Team rules](Team-Rules) · [Verify changes in the running app](Verify-Changes-in-Running-App) · [MCP server outside VS Code](MCP-Server-Outside-VS-Code)
+
+**ALM:** [ALM overview](ALM-Overview) · [Source control for X++](Source-Control-for-XPP) · [Git changes in the project view](Git-Changes-in-the-Project-View) · [Azure DevOps and GitHub](Azure-DevOps-and-GitHub-Integration) · [Work items and pipelines](Work-Items-and-Pipelines) · [Branching and team workflow](Branching-and-Team-Workflow) · [Build automation and pipelines](Build-Automation-and-Pipelines) · [Environments and promotion](Environments-and-Promotion) · [Models, packages and versioning](Models-Packages-and-Versioning)
+
+**Support:** [Troubleshooting](Troubleshooting) · [Report a Problem](Report-a-Problem) · [Usage statistics](Usage-Statistics) · [Accessibility](Accessibility)
+
+**Technical:** [Architecture](Architecture) · [Extension internals](Extension-Internals) · [Core library](Core-Library) · [Metadata server](Metadata-Server) · [Bridge protocol](Bridge-Protocol) · [Security model](Security-Model) · [Building from source](Building-from-Source) · [Testing the extension](Testing-the-Extension) · [Release process](Release-Process) · [Compared with Visual Studio](Compared-with-Visual-Studio)
 
 ## Supported environments
 
 | Environment | Setup | Notes |
 | --- | --- | --- |
-| Unified developer environment (UDE, Power Platform hosted) | **Connect to Environment…** downloads the metadata and cross-reference database | Deploy, database sync, tests and debugging go through Dataverse, as in Visual Studio |
-| Cloud-hosted environment (CHE) or VHD | Nothing to set up | Uses the local PackagesLocalDirectory, AOS and AxDB. Run VS Code as administrator to build |
+| Unified developer environment (UDE, Power Platform hosted) | [Connect to Environment](Connect-to-Environment) downloads the metadata, compiler tools and cross-reference database | Deploy, database sync, tests and debugging go through Dataverse, as in Visual Studio |
+| Cloud-hosted environment or VHD | None | Uses the local PackagesLocalDirectory, AOS and AxDB; run VS Code as administrator to build ([details](Cloud-Hosted-and-VHD-Environments)) |
 
-Windows only.
-
-## Status
-
-Preview. Report problems with **F&O Studio: Report a Problem…** in VS Code, or [open an issue](https://github.com/nazmolla/xpp-vscode/issues/new/choose).
+Windows only. F&O Studio is a preview. Report problems with **F&O Studio: Report a Problem…** or [open an issue](https://github.com/nazmolla/xpp-vscode/issues/new/choose).
 
 *F&O Studio is an independent project and is not affiliated with or endorsed by Microsoft. Dynamics 365 is a trademark of Microsoft Corporation.*

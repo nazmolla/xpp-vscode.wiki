@@ -1,90 +1,278 @@
 # MCP Agent Tools
 
-F&O Studio registers an MCP server (`xpp.mcp`, through VS Code's `registerMcpServerDefinitionProvider`), so Copilot agent mode gets the tools below without any configuration. A few more tools are contributed by the extension itself (marked *extension*).
+F&O Studio gives GitHub Copilot (and any other agent that speaks the Model Context Protocol) a set of `xpp_*` tools
+that work on the real D365FO metadata through Microsoft's metadata API, the same API Visual Studio uses. The agent
+reads, creates, extends, validates and builds elements with these tools instead of reading or writing AOT XML files.
+There is no Visual Studio equivalent: in Visual Studio, Copilot has no access to the metadata API.
+
+This page explains what the tools are, how they reach Copilot, the guarantees they give and how they are registered.
+The tools themselves are described one by one on four pages:
+
+| Page | Tools |
+| --- | --- |
+| [Agent-Tools-Metadata](Agent-Tools-Metadata) | Read, create, update, validate and delete elements; find and list elements; models and environment; labels; the project |
+| [Agent-Tools-Analysis](Agent-Tools-Analysis) | References, examples, code search, message source, security and license, performance, traces, deprecations and upgrade, documentation, the development guide |
+| [Agent-Tools-Reports](Agent-Tools-Reports) | SSRS precision designs: read, save, render, measure a scan, compare with a scan |
+| [Agent-Tools-Build-and-Data](Agent-Tools-Build-and-Data) | Build, best practice, deployment package, Git changes, tests, business data, opening an element in the editor |
+
+![Copilot Activity view with tool calls](images/copilot-activity.png)
+
+## When to use it
+
+You don't call the tools yourself. Copilot picks them when you ask it to work on X++ in agent mode, for example:
+
+- "Add a field `ContosoPriority` to CustGroup through a table extension in my model and put it on the CustGroup form."
+- "Who calls `SalesFormLetter.construct`? Show me how the callers use it."
+- "Which license does the role TradeSalesClerk need, and why?"
+- "Build my model and fix every error."
+
+The F&O Studio agents ([Copilot-Agents](Copilot-Agents)) are written around these tools, but the tools also work in
+plain Copilot agent mode and in other MCP hosts ([MCP-Server-Outside-VS-Code](MCP-Server-Outside-VS-Code)).
+
+## Before you start
+
+- F&O Studio installed and an active D365FO configuration (see [Connect-to-Environment](Connect-to-Environment) or
+  [Cloud-Hosted-and-VHD-Environments](Cloud-Hosted-and-VHD-Environments)). The server loads Microsoft's assemblies
+  from `PackagesLocalDirectory\bin` of that configuration.
+- GitHub Copilot in VS Code, with agent mode. The tools appear under the MCP server **F&O Studio** in Copilot's tool
+  picker.
+- A D365FO project (`.rnrproj`) for tools that add to a project or build with `scope=project`
+  ([D365FO-Projects](D365FO-Projects)).
+- The cross-reference database of the configuration for `xpp_find_references`, `xpp_find_message_source` and the
+  `[SysObsolete]` part of `xpp_find_deprecations`.
+- Database credentials only for `xpp_query_data` ([Database-Access](Database-Access)).
+
+## The two kinds of tools
+
+| Kind | Tools | Served by | Available outside VS Code |
+| --- | --- | --- | --- |
+| MCP tools | 38 tools, from `xpp_create_object` to `xpp_compare_layout` | `XppVsCode.Server.exe` over stdio | Yes |
+| VS Code language model tools | `xpp_open_element`, `xpp_run_tests`, `xpp_query_data` | The extension (`vscode.lm.registerTool`) | No |
+
+The three VS Code tools need the extension itself: `xpp_open_element` opens an editor, `xpp_run_tests` uses the
+extension's Dataverse sign-in, and `xpp_query_data` uses the database credentials the extension keeps. In Copilot
+chat you can reference them by name in a prompt: `#xppOpenElement`, `#xppRunTests`, `#xppQueryData`.
+
+The server also serves one unlisted alias, `xpp_update_current_object`. It runs the same action as
+`xpp_update_object` and is not shown in `tools/list`.
+
+### All tools at a glance
+
+| Tool | What it does | Page |
+| --- | --- | --- |
+| `xpp_read_object` | Read an element: declaration, methods, metadata | [Metadata](Agent-Tools-Metadata) |
+| `xpp_create_object` | Create an element or extension | [Metadata](Agent-Tools-Metadata) |
+| `xpp_update_object` | Change an element of your model | [Metadata](Agent-Tools-Metadata) |
+| `xpp_delete_object` | Delete an element of your model | [Metadata](Agent-Tools-Metadata) |
+| `xpp_validate_object` | Check an element against expected metadata | [Metadata](Agent-Tools-Metadata) |
+| `xpp_get_object_type_schema` | JSON schema of an element type | [Metadata](Agent-Tools-Metadata) |
+| `xpp_get_form_layout` | Effective form layout with all extensions | [Metadata](Agent-Tools-Metadata) |
+| `xpp_find_object` | Find an element by name | [Metadata](Agent-Tools-Metadata) |
+| `xpp_list_objects` | A few elements whose name contains a text | [Metadata](Agent-Tools-Metadata) |
+| `xpp_list_model_objects` | What one model contains | [Metadata](Agent-Tools-Metadata) |
+| `xpp_list_models` | All models with editability | [Metadata](Agent-Tools-Metadata) |
+| `xpp_get_model_info` | One model: publisher, version, layer, dependencies | [Metadata](Agent-Tools-Metadata) |
+| `xpp_get_environment` | Metadata folders, active project and model | [Metadata](Agent-Tools-Metadata) |
+| `xpp_read_label` | Read or search labels | [Metadata](Agent-Tools-Metadata) |
+| `xpp_create_label` | Create labels in your label file | [Metadata](Agent-Tools-Metadata) |
+| `xpp_select_project` | List projects or switch the active one | [Metadata](Agent-Tools-Metadata) |
+| `xpp_add_to_project` | Add an element to the active project | [Metadata](Agent-Tools-Metadata) |
+| `xpp_list_project_items` | Items of the active project | [Metadata](Agent-Tools-Metadata) |
+| `xpp_remove_from_project` | Exclude an element from the project | [Metadata](Agent-Tools-Metadata) |
+| `xpp_find_references` | Where-used from the cross-reference database | [Analysis](Agent-Tools-Analysis) |
+| `xpp_find_examples` | Standard implementations to follow | [Analysis](Agent-Tools-Analysis) |
+| `xpp_search_code` | Text or regex search over all X++ source | [Analysis](Agent-Tools-Analysis) |
+| `xpp_find_message_source` | The code that raises a message | [Analysis](Agent-Tools-Analysis) |
+| `xpp_analyze_security` | License, access, role placement, gaps, SoD, report | [Analysis](Agent-Tools-Analysis) |
+| `xpp_analyze_performance` | Static performance review | [Analysis](Agent-Tools-Analysis) |
+| `xpp_analyze_trace` | Analyze a `.etl` trace | [Analysis](Agent-Tools-Analysis) |
+| `xpp_find_deprecations` | Upgrade readiness of a model | [Analysis](Agent-Tools-Analysis) |
+| `xpp_search_docs` | Search or fetch Microsoft Learn | [Analysis](Agent-Tools-Analysis) |
+| `xpp_get_guide` | The full F&O Studio development guide by topic | [Analysis](Agent-Tools-Analysis) |
+| `xpp_get_report_design` | Read an SSRS report and its layout in mm | [Reports](Agent-Tools-Reports) |
+| `xpp_set_report_design` | Save, generate or copy a precision design | [Reports](Agent-Tools-Reports) |
+| `xpp_render_report` | Render pages with Microsoft's report engine | [Reports](Agent-Tools-Reports) |
+| `xpp_measure_image` | Measure a scanned form in mm | [Reports](Agent-Tools-Reports) |
+| `xpp_compare_layout` | Overlay a rendered page on a scan | [Reports](Agent-Tools-Reports) |
+| `xpp_build` | Build a model (LabelC + xppc) | [Build and Data](Agent-Tools-Build-and-Data) |
+| `xpp_check_best_practice` | Run xppbp on a model | [Build and Data](Agent-Tools-Build-and-Data) |
+| `xpp_package` | Create a deployable package | [Build and Data](Agent-Tools-Build-and-Data) |
+| `xpp_diff_changes` | Elements changed in Git | [Build and Data](Agent-Tools-Build-and-Data) |
+| `xpp_run_tests` | Run SysTest classes on the environment (VS Code) | [Build and Data](Agent-Tools-Build-and-Data) |
+| `xpp_query_data` | One read-only SELECT on the business database (VS Code) | [Build and Data](Agent-Tools-Build-and-Data) |
+| `xpp_open_element` | Show an element in the editor or designer (VS Code) | [Build and Data](Agent-Tools-Build-and-Data) |
+
+## How Copilot gets the tools
+
+You don't configure anything. When the extension starts it registers an MCP server definition provider
+(`contributes.mcpServerDefinitionProviders`, id `xpp.mcp`, label "F&O Studio (Dynamics 365 F&O)"). VS Code asks the
+provider for the server and starts it when Copilot needs it:
+
+```
+server\bin\XppVsCode.Server.exe --config <active XPPConfig json> --activity-log [--project <rnrproj>] [--rules <.xpp\agent-rules.md>]
+```
+
+- `--config` is the configuration of the environment selected in this window ([Select-Environment](Select-Environment)).
+- `--project` is the active D365FO project of the workspace, when there is one.
+- `--rules` is the first workspace folder's `.xpp/agent-rules.md` ([Team-Rules](Team-Rules)), when it exists.
+- `--activity-log` makes the server record each tool call for the [Copilot-Activity](Copilot-Activity) view.
+
+The provider gives the server a version made of the configuration, the project and the rules file's time stamp. When
+you switch environment, change `xpp.project` or edit the team rules, the version changes and VS Code restarts the
+server with the new arguments. If the provider can't read the active environment, it writes
+`MCP server not started: ...` to the F&O Studio output channel and offers no server.
+
+When the server starts, its `initialize` answer carries the agent instructions: the built-in instructions
+(`server/Resources/XppCopilotSystemPrompt.txt`: tool-first rules, ownership, extensibility decision tree, workflow,
+naming and best practices) followed by your team rules, cut at 20,000 characters, under the heading
+`TEAM RULES`. The team rules refine the built-in rules where they are stricter.
 
 ## Guarantees
 
-- **Writes go through Microsoft's metadata API**, never by editing AOT XML.
-- **Only your own models** can be changed; standard elements are read-only. An existing name is never overwritten. Each write is all or nothing.
-- **Best-practice warnings come back after every write**, so the agent fixes its own mistakes.
-- **Checkpoint and scope** (see [[Copilot Agents]]) are enforced by the server, not by the prompt.
-- **Bounded output:** large objects are read as a summary first; lists are capped.
-- **No credentials** reach the agent. Data queries need your confirmation.
+The tools are built so an agent can't damage standard code or leave half-saved elements. These rules are enforced by
+the server, not left to the agent's instructions.
 
-## Tools
+### Metadata goes through the metadata API
 
-### Find and read
+Every read and write of elements goes through `IMetaModelService` and the disk metadata provider. Tool descriptions
+and the agent instructions forbid reading or writing metadata files with the terminal. Parameters are JSON only: XML
+or CDATA in `methods` or `declaration` is rejected with an error.
 
-| Tool | What it does |
+### Only your models change
+
+Write actions are registered with a write kind (`Edit`, `Create`, `Copy`) and checked centrally before they run:
+
+| Write kind | Check | Message when refused |
+| --- | --- | --- |
+| Edit (update, delete, report design...) | The element must belong to one of your models | `<Type> '<Name>' belongs to <model>, which you can't change. Create an extension in your model instead.` |
+| Create, Copy | The target model must be one of your models | `Model '<model>' is not one of your custom models. Create objects in your own model.` |
+
+"Your models" means models whose package lives in the custom metadata folder of the configuration (the
+`ModelStoreFolder`) with a descriptor there. A partner's sealed model in that folder is still yours; a model in the
+reference packages is not. Label files are written only under the custom metadata folder.
+
+### All or nothing
+
+`xpp_create_object` checks everything first (for example every relation: the related table and both fields must
+exist) and saves nothing when any part fails. After a create or update the server validates the result and adds a
+`Validation: PASSED` or `Validation: FAILED` line. A failed validation is reported as an error, with the hint to fix the
+element with `xpp_update_object` or delete it with `xpp_delete_object`.
+
+### Copilot scope and checkpoints
+
+The extension's commands **Set Copilot Scope…**, **Start Copilot Checkpoint**, **Revert Copilot Changes Since the
+Checkpoint…** and **End Copilot Checkpoint (Keep Changes)** write `%LOCALAPPDATA%\XppVsCode\agentSession.json`. The
+MCP server reads it before every agent write:
+
+- Elements outside the scope are refused with a message that lists the allowed elements. New elements are allowed and
+  join the scope.
+- While a checkpoint is open, the state of each element before its first change is saved, so the extension can restore
+  it through the metadata API or delete elements the agent created.
+
+See [Copilot-Checkpoints-and-Scope](Copilot-Checkpoints-and-Scope).
+
+### Bounded output
+
+The agent's context is the budget, so outputs are capped: `xpp_read_object` returns a summary for objects over 25,000
+characters and lets the agent ask for sections; searches have `maxResults` with small defaults and hard maximums;
+name scans stop after a few seconds and return partial results with a message; `xpp_get_guide` returns one topic.
+
+### No business data and no secrets
+
+The MCP server Copilot starts never serves business data: the data service exists only in the extension's own server
+processes, which start with `--allow-data`. `xpp_query_data` runs in the extension, asks you to confirm each query,
+and the agent never sees the connection or credentials.
+
+## How it works
+
+### Process and transport
+
+`XppVsCode.Server.exe` is a .NET Framework 4.8 x64 console program. It reads one JSON-RPC message per line on stdin
+and writes one per line on stdout; logs go to stderr. Before it touches a D365FO type it registers an `AssemblyResolve`
+handler that loads assemblies from `<FrameworkDirectory>\bin`; no Microsoft assembly ships with F&O Studio.
+
+Methods it answers:
+
+| Method | Used by |
 | --- | --- |
-| `xpp_find_object` | Find metadata objects by name across all models and packages |
-| `xpp_list_objects` | List a handful of objects whose names contain a substring |
-| `xpp_list_model_objects` | List the objects of one model (fast, from the model's index on disk) |
-| `xpp_read_object` | Read an object by type and name (summary first for large objects) |
-| `xpp_get_object_type_schema` | Generated JSON schema for an object type |
-| `xpp_get_form_layout` | A form's effective layout with all extensions applied (D365FO's own extension applier) |
-| `xpp_find_references` | Where-used, for an object or one method/field, with the calling code |
-| `xpp_find_examples` | Standard implementations to learn from — the first step of every design |
-| `xpp_search_code` | Search the X++ source of every package |
-| `xpp_find_message_source` | The code that raises an error/warning/info text |
-| `xpp_read_label` | Read labels |
-| `xpp_list_models`, `xpp_get_model_info` | Models, editability, dependencies |
-| `xpp_get_environment` | Metadata folders, active project and model |
-| `xpp_open_element` (*extension*) | Show an element to the user in the code editor or designer |
+| `initialize`, `ping`, `tools/list`, `tools/call` | Any MCP client |
+| `xpp/bridge`, `xpp/lang`, `xpp/trace` | The extension (designers, code view, language features, trace panel) |
+| `xpp/data` | The extension's own processes only (started with `--allow-data`) |
 
-### Change
+### Parallel reads, ordered writes
 
-| Tool | What it does |
+Tools registered as read-only (`ParallelRead`) run on worker threads, so a search doesn't wait behind another search.
+Other tools run in order. Calls that need the metadata API still take turns on one lock, because Microsoft's metadata
+provider is not thread-safe. Cross-reference queries don't use the metadata API and don't take the lock.
+
+### Registration
+
+Each tool is registered once in `ToolRouter.RegisterTools`
+([server/Ported/Tools/ToolRouter.cs](https://github.com/nazmolla/xpp-vscode/blob/main/server/Ported/Tools/ToolRouter.cs))
+with a name, traits and a handler:
+
+| Trait | Meaning |
 | --- | --- |
-| `xpp_create_object` | Create an object, including table/form/enum/EDT/menu/security/data entity extensions (entity extensions include staging) |
-| `xpp_update_object` | Update an object; form controls are placed and checked against the form's pattern |
-| `xpp_delete_object` | Delete an object from its model and the project |
-| `xpp_validate_object` | Check an object exists, is in the project and has the expected metadata |
-| `xpp_create_label` | Create one or many labels, with translations |
-| `xpp_add_to_project`, `xpp_remove_from_project`, `xpp_list_project_items`, `xpp_select_project` | Manage the active `.rnrproj` |
+| `ParallelRead` | Read-only; runs in parallel with other requests |
+| `WritesElement` | Changes one element (`objectType`/`objectName`); the activity log keeps the element before and after |
+| `Unlisted` | Served but not listed in `tools/list` (an alias) |
 
-### Build, check and release
+The definitions agents see (description and input schema) are in
+[server/Resources/Tools.json](https://github.com/nazmolla/xpp-vscode/blob/main/server/Resources/Tools.json), embedded
+in the exe. At start `McpToolRegistry.AttachDefinitions`
+([server/Ported/Tools/McpTools.cs](https://github.com/nazmolla/xpp-vscode/blob/main/server/Ported/Tools/McpTools.cs))
+matches the two: a definition without a registered tool, a listed tool without a definition, or a duplicate stops the
+server. `tools/list` is generated from the registry, so what agents discover and what the server serves can't drift
+apart.
 
-| Tool | What it does |
-| --- | --- |
-| `xpp_build` | Build a model like Dynamics 365 > Build: LabelC then xppc with cross references; every error and warning with object, method and line |
-| `xpp_check_best_practice` | xppbp on a model |
-| `xpp_analyze_performance` | Static performance review of a class, table or form |
-| `xpp_find_deprecations` | Upgrade readiness: obsolete APIs, broken CoC wrappers, handlers and extensions |
-| `xpp_analyze_security` | License, access, placement, gaps, segregation of duties, report |
-| `xpp_analyze_trace` | Analyze an `.etl` trace, filtered by AOS, session, user, method, time |
-| `xpp_diff_changes` | Elements changed in Git (uncommitted and since the base branch) |
-| `xpp_package` | Deployable package from the last build |
-| `xpp_run_tests` (*extension*) | Run SysTest classes on the UDE |
-| `xpp_query_data` (*extension*) | One read-only, row-limited SELECT, after your confirmation |
+Most metadata tools pass their arguments to a bridge action
+([server/Ported/MetaModel/MetaModelBridgeServer.cs](https://github.com/nazmolla/xpp-vscode/blob/main/server/Ported/MetaModel/MetaModelBridgeServer.cs)):
+`xpp_create_object` → `create_object`, `xpp_build` → `build`, `xpp_package` → `create_package`. The bridge dispatcher
+applies the lock, the write policy, the agent scope and the error envelope from each action's registration. See
+[Bridge-Protocol](Bridge-Protocol) and [Metadata-Server](Metadata-Server).
 
-### Reports
+### Result format
 
-| Tool | What it does |
-| --- | --- |
-| `xpp_get_report_design` | Designs, datasets, parameters; item positions in mm; layout warnings; RDL |
-| `xpp_set_report_design` | Save a precision design, generate one from an auto design, or copy a standard report into your model |
-| `xpp_render_report` | Render with Microsoft's report engine and return the pages as images |
-| `xpp_measure_image` | Calibrate, deskew and OCR a scanned form (Windows' local OCR; nothing is uploaded) |
-| `xpp_compare_layout` | Overlay a rendered page on the scan and give each textbox's offset in mm |
+Every tool returns MCP content: a text part and `isError`. `xpp_render_report`, `xpp_measure_image` and
+`xpp_compare_layout` add PNG image parts. An unknown tool name gets JSON-RPC error `-32602`.
 
-### Documentation
-
-| Tool | What it does |
-| --- | --- |
-| `xpp_search_docs` | Search Microsoft Learn for D365FO and X++ |
-| `xpp_get_guide` | The full development guide: rules, templates, CoC per object type, event handlers, X++ reference, naming, best practices, Acceptance Test Library |
-
-## Using the server outside VS Code
-
-Each GitHub release includes `fno-studio-server-X.Y.Z.zip` (with a `.sha256`), the server on its own, for MCP hosts outside VS Code such as the Claude Code plugin. It speaks MCP over stdio:
-
+```json
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"xpp_find_object","arguments":{"objectName":"CustGroup","objectType":"AxTable","exactMatch":true}}}
 ```
-XppVsCode.Server.exe --config <path to XPPConfig json> [--project <path to .rnrproj>]
-```
 
-The config is a file from `%LOCALAPPDATA%\Microsoft\Dynamics365\XPPConfig`. Never pass `--allow-data` to a server used as an MCP server.
+### Activity log
 
-## For maintainers
+With `--activity-log`, each call appends one line to `%LOCALAPPDATA%\XppVsCode\activity.jsonl`: time, tool,
+arguments (first 400 characters), duration, success, element. For `WritesElement` tools, the element file is copied
+to `%LOCALAPPDATA%\XppVsCode\snapshots` before the call (the last 200 are kept) so the change can be shown as a diff.
+The log is halved when it passes 2 MB.
 
-Tools are registered in `ToolRouter.RegisterTools` (`server/Ported/Tools`), and their descriptions and input schemas are in `server/Resources/Tools.json`. The server refuses to start when the two differ.
+## Limitations
+
+- Windows only, with a D365FO configuration whose packages are on disk.
+- The metadata loads once per server process; the first call after a start waits for it.
+- Where-used, message source and obsolete-API checks are only as complete as the cross-reference database.
+- `xpp_run_tests`, `xpp_query_data` and `xpp_open_element` exist only inside VS Code.
+- The tools don't deploy or synchronize a UDE database: use [Deploy-to-Environment](Deploy-to-Environment).
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| No F&O Studio tools in Copilot's tool list | The provider could not read the active environment (`MCP server not started: ...` in the output) | Select or connect an environment; the provider offers the server again when the environment changes |
+| `MetaModel bridge is not available. Check that the active D365FO configuration points to an extracted PackagesLocalDirectory.` | The configuration's packages are missing | Finish [Connect-to-Environment](Connect-to-Environment) or fix the configuration |
+| `... belongs to <model>, which you can't change. Create an extension in your model instead.` | The agent tried to edit a standard or other-ISV element | Expected: the agent must create an extension |
+| `... is outside the elements the user allows Copilot to change (F&O Studio: Set Copilot Scope)` | The element is not in the Copilot scope | Add it with **Set Copilot Scope…** or clear the scope |
+| `No active project. Select one with xpp_select_project.` | The server started without a project | Open the project ([D365FO-Projects](D365FO-Projects)) or let the agent call `xpp_select_project` |
+| A call timed out in the client but the element changed | The server finished after the client gave up | Read the element with `xpp_read_object` before retrying (the tool descriptions tell agents this) |
+| `Unknown tool: ...` | The client calls a tool the server doesn't serve | Update F&O Studio; check the name |
+
+## Related
+
+- [Copilot-Agents](Copilot-Agents), [Agents-for-Developers](Agents-for-Developers),
+  [Agents-for-Functional-Consultants](Agents-for-Functional-Consultants)
+- [Copilot-Activity](Copilot-Activity), [Copilot-Checkpoints-and-Scope](Copilot-Checkpoints-and-Scope),
+  [Team-Rules](Team-Rules)
+- [MCP-Server-Outside-VS-Code](MCP-Server-Outside-VS-Code)
+- [Metadata-Server](Metadata-Server), [Bridge-Protocol](Bridge-Protocol), [Security-Model](Security-Model)
+- [Scenario-Work-Safely-with-Copilot](Scenario-Work-Safely-with-Copilot)

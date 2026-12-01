@@ -46,7 +46,7 @@ plain Copilot agent mode and in other MCP hosts ([MCP-Server-Outside-VS-Code](MC
 
 | Kind | Tools | Served by | Available outside VS Code |
 | --- | --- | --- | --- |
-| MCP tools | 38 tools, from `xpp_create_object` to `xpp_compare_layout` | `XppVsCode.Server.exe` over stdio | Yes |
+| MCP tools | 39 tools, from `xpp_create_object` to `xpp_compare_layout` | `XppVsCode.Server.exe` over stdio | Yes |
 | VS Code language model tools | `xpp_open_element`, `xpp_run_tests`, `xpp_query_data` | The extension (`vscode.lm.registerTool`) | No |
 
 The three VS Code tools need the extension itself: `xpp_open_element` opens an editor, `xpp_run_tests` uses the
@@ -67,6 +67,7 @@ The server also serves one unlisted alias, `xpp_update_current_object`. It runs 
 | `xpp_validate_object` | Check an element against expected metadata | [Metadata](Agent-Tools-Metadata) |
 | `xpp_get_object_type_schema` | JSON schema of an element type | [Metadata](Agent-Tools-Metadata) |
 | `xpp_get_form_layout` | Effective form layout with all extensions | [Metadata](Agent-Tools-Metadata) |
+| `xpp_apply_form_pattern` | Lists form patterns; applies one: required controls, property values, field bindings | [Metadata](Agent-Tools-Metadata) |
 | `xpp_find_object` | Find an element by name | [Metadata](Agent-Tools-Metadata) |
 | `xpp_list_objects` | A few elements whose name contains a text | [Metadata](Agent-Tools-Metadata) |
 | `xpp_list_model_objects` | What one model contains | [Metadata](Agent-Tools-Metadata) |

@@ -148,7 +148,7 @@ Messages without an id (notifications) get no response. Unknown methods get erro
 | `WritesElement` | Changes one element; the activity log keeps it before and after |
 | `Unlisted` | Served but not in `tools/list` (an alias, such as `xpp_update_current_object`) |
 
-Tool definitions (name, description, input schema) are in `server/Resources/Tools.json`, embedded in the exe. `AttachDefinitions` checks that every definition has a registered tool and every listed tool has a definition; otherwise the server refuses to start. `tools/list` is generated from the registry. Tools.json currently defines 38 tools. See [MCP-Agent-Tools](MCP-Agent-Tools).
+Tool definitions (name, description, input schema) are in `server/Resources/Tools.json`, embedded in the exe. `AttachDefinitions` checks that every definition has a registered tool and every listed tool has a definition; otherwise the server refuses to start. `tools/list` is generated from the registry. Tools.json currently defines 39 tools. See [MCP-Agent-Tools](MCP-Agent-Tools).
 
 Other tool classes: `XRefQuery` (where-used through SQL against the cross-reference database), `ModelObjectLister` (model contents from disk), `CodeSearch`, `CodeExamples`, `MessageTrace`, `SecurityAnalysis`, `DeprecationReport`, `DocSearchHandler` (Microsoft Learn only), `ReportTools`, `ChangedElementsReport` and `AgentGuide`.
 

@@ -19,6 +19,7 @@ If you come from Visual Studio, read this page with [Getting-Started](Getting-St
 | Solution Explorer: Add > New Item | **New Element…** and the wizards ([New-Element](New-Element)) | Same element types, plus batch job, report, workflow, service, business event, number sequence and feature wizards |
 | Element designers and the Properties window | [Element-Designer](Element-Designer) with a filterable, categorized Properties grid and pickers | Same metadata classes |
 | Form designer | Form layout preview, form extensions, element designer for the nodes ([Form-Designer-and-Preview](Form-Designer-and-Preview)) | Same: a preview where clicking a section selects its control |
+| Form patterns (Pattern property, pattern check) | New Form from Pattern…, Apply Form Pattern… ([Wizard-Form-from-Pattern](Wizard-Form-from-Pattern)) | Same pattern definitions and check; the controls a pattern requires are created for you and fields mapped into it |
 | Code editor | [XPP-Code-View](XPP-Code-View) with completion, definitions, references, Chain of Command implementations, code lens, folding and formatting | Same code layout |
 | Build models, build project | **Build Model**, **Build Project**; errors in Problems ([Build-Project-and-Model](Build-Project-and-Model)) | Same (xppc, LabelC) |
 | Best practice checks | **Run Best Practice Checks on Project** ([Best-Practice-Checks](Best-Practice-Checks)) | Same (xppbp) |

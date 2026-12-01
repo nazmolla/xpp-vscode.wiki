@@ -171,6 +171,8 @@ These commands work in the element designer (a webview). Most of them act on the
 | New Approval Workflow… | `xpp.newWorkflow` | Palette; D365 view > Create | [Wizard-Approval-Workflow](Wizard-Approval-Workflow) |
 | New Custom Service… | `xpp.newService` | Palette; D365 view > Create | [Wizard-Custom-Service](Wizard-Custom-Service) |
 | New Table with Form… | `xpp.newTableWithForm` | Palette; D365 view > Create | [Wizard-Table-with-Form](Wizard-Table-with-Form) |
+| New Form from Pattern… | `xpp.newFormFromPattern` | Palette; D365 view > Create; New Element | [Wizard-Form-from-Pattern](Wizard-Form-from-Pattern) |
+| Apply Form Pattern… | `xpp.applyFormPattern` | Palette; form context menu; element designer `…` menu | [Wizard-Form-from-Pattern](Wizard-Form-from-Pattern) |
 | New Data Entity… | `xpp.newDataEntity` | Palette; D365 view > Create | [Wizard-Data-Entity](Wizard-Data-Entity) |
 | New Business Event… | `xpp.newBusinessEvent` | Palette; D365 view > Create | [Wizard-Business-Event](Wizard-Business-Event) |
 | Add Number Sequence… | `xpp.addNumberSequence` | Palette; D365 view > Create | [Wizard-Number-Sequence](Wizard-Number-Sequence) |

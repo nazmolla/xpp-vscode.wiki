@@ -102,7 +102,7 @@ The server answers `initialize` with:
 - `instructions`: the built-in agent instructions plus your team rules. Hosts that pass server instructions to the
   model give the agent the same rules Copilot gets in VS Code.
 
-Then `tools/list` returns the 38 tools of `server/Resources/Tools.json`, and `tools/call` runs them.
+Then `tools/list` returns the 39 tools of `server/Resources/Tools.json`, and `tools/call` runs them.
 
 ## Test it by hand
 

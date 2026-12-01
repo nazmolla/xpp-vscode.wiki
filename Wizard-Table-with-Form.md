@@ -143,7 +143,7 @@ The wizard creates two labels in the first `en-US` label file of your model: ID 
 ## Limitations
 
 - Two fields only (key and description); you add the rest.
-- The form uses the SimpleList pattern. For tables with many fields, a SimpleListDetails or Details Master form fits better; change the form yourself.
+- The form uses the SimpleList pattern. For tables with many fields, a SimpleListDetails or Details Master form fits better: create it with [Wizard Form from Pattern](Wizard-Form-from-Pattern), or apply that pattern to this form.
 - The wizard does not add the menu item to a menu or the privileges to duties.
 - Labels created before a failure stay in the label file.
 
@@ -160,6 +160,7 @@ The wizard creates two labels in the first `en-US` label file of your model: ID 
 
 - [New Element](New-Element)
 - [Wizard Data Entity](Wizard-Data-Entity)
+- [Wizard Form from Pattern](Wizard-Form-from-Pattern)
 - [Element Designer](Element-Designer)
 - [Form Designer and Preview](Form-Designer-and-Preview)
 - [Wizard Approval Workflow](Wizard-Approval-Workflow)

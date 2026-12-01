@@ -121,6 +121,7 @@ Wizards have a sparkle icon. Each one creates a set of elements in the project's
 | Approval workflow | workflow type, approval, handlers, menu items | [Wizard Approval Workflow](Wizard-Approval-Workflow) |
 | Custom service | service class, contracts, service group, privilege | [Wizard Custom Service](Wizard-Custom-Service) |
 | Table with form | key EDT, table, list form, menu item, View/Maintain privileges | [Wizard Table with Form](Wizard-Table-with-Form) |
+| Form from pattern | a form with every control its pattern requires, your fields mapped into it | [Wizard Form from Pattern](Wizard-Form-from-Pattern) |
 | Data entity | entity, staging table, View/Maintain privileges | [Wizard Data Entity](Wizard-Data-Entity) |
 | Business event | contract, event class, table trigger | [Wizard Business Event](Wizard-Business-Event) |
 | Number sequence | EDT, module reference, parameters method, table default | [Wizard Number Sequence](Wizard-Number-Sequence) |

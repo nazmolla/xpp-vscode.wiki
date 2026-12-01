@@ -227,6 +227,31 @@ it. Required before creating or updating an `AxFormExtension`.
 { "formName": "CustGroup", "maxDepth": 3 }
 ```
 
+### xpp_apply_form_pattern
+
+Applies a form pattern (template) to a form of your model: creates the missing required controls (nested patterns
+included, such as the quick filter of a Simple List), sets the property values the pattern requires, binds fields or
+field groups into the pattern's field slots, and reports what the build's pattern check still finds. Existing controls
+are kept and matched to the pattern. Without `objectName` it lists the form patterns. The same engine runs
+[New Form from Pattern and Apply Form Pattern](Wizard-Form-from-Pattern).
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `objectType` | string | `AxForm` |
+| `objectName` | string | The form. Omit to list the patterns |
+| `pattern` | string | For example `SimpleList`, `DetailsMaster`, `ListPage`, `Dialog`. Omit to use the form's own pattern and add what it is missing |
+| `patternVersion` | string | Optional; the latest version by default |
+| `dataSource` | string | A table (added as a data source when the form has none for it) or an existing data source. Default: the form's first data source |
+| `bindings` | array | `[{ "control": "<slot>", "fields": [...] }]` or `{ "control": "<slot>", "fieldGroups": [...] }`; field groups not in grids |
+| `preview` | boolean | `true` saves nothing: shows the changes, the slots and the remaining findings. The form need not exist yet |
+
+A new form in three calls: `xpp_create_object` the empty `AxForm`, a preview to see the slots, then the apply with bindings.
+
+```json
+{ "objectType": "AxForm", "objectName": "ContosoVehicleGroup", "pattern": "SimpleList", "dataSource": "ContosoVehicleGroup",
+  "bindings": [ { "control": "SimpleListGrid", "fields": [ "ContosoVehicleGroupId", "Description" ] } ] }
+```
+
 ## Finding elements
 
 ### xpp_find_object

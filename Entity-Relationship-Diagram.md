@@ -32,7 +32,7 @@ The diagram opens in a tab titled `ERD: <table>`. Running the command again for 
 
 - Tables are laid out in columns by level: the starting table in the middle, tables it refers to (outgoing) to the right, tables that refer to it (incoming) to the left. Each column is sorted by name and centred vertically.
 - The **starting table** has a highlighted header. **Tables of your own models** have a green border.
-- Each box lists fields with their type (EDT, enum or base type) on the right. Primary key fields are bold with a key symbol. The primary key is the fields of the table's primary index; a table without one (or with the surrogate key) shows `RecId`.
+- Each box lists fields with their type (EDT, enum or base type) on the right. Primary key fields are bold with a key symbol. The primary key is the fields of the table's primary index; for a per-company table, `DataAreaId` is included in the displayed key. A table without a primary index (or with the surrogate key) shows `RecId`.
 - Each curve is a relation, drawn from the field it uses in one table to the related field in the other, with an arrow at the related table. The small labels at both ends show the cardinality (`0..*`, `1..*`, `0..1`, `1`). Hover a curve to see the relation name and its field pairs, for example `CustTable.CustGroup → CustGroup` / `CustGroup = CustGroup.CustGroup`.
 - Hover a box to see the table name and its model.
 - The status line shows the number of tables and relations.
@@ -52,6 +52,11 @@ The diagram opens in a tab titled `ERD: <table>`. Running the command again for 
 - **Export SVG…** saves the diagram as a standalone SVG (the current theme's colours are written into the file, on the editor background).
 - **Export Mermaid…** saves a Mermaid `erDiagram` as `.mmd`, or as `.md` wrapped in a ```` ```mermaid ```` block.
 - **Copy Mermaid** copies the Mermaid text to the clipboard.
+- **Copy SQL Join** copies a T-SQL `SELECT TOP 100` scaffold joining the starting table to directly related tables. If any table is per-company, it declares a `@dataAreaId` parameter; the join includes `DATAAREAID` only when both sides are per-company, and filters company-scoped rows with that parameter. Change the sample `@dataAreaId` value at the top and review the joins before using it.
+- **Data Dictionary…** exports a Markdown or CSV reporting dictionary for the tables in the diagram.
+- **Trace Origin** opens a Copilot prompt for the [F&O BI & Fabric Analyst](Agents-for-Functional-Consultants), seeded with the starting table. Review the agent's evidence; it does not by itself prove a KPI definition.
+
+The same **Trace Origin** action is available from the Browse Table Data toolbar. To plan Fabric or Synapse Link, assess a legacy BI migration, generate TMDL, or draft BI security, use the commands in [Command Reference](Command-Reference) or the related tools on [Agent Tools: Analysis](Agent-Tools-Analysis).
 
 ### Mermaid output
 

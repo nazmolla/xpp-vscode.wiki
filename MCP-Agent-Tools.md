@@ -46,12 +46,15 @@ plain Copilot agent mode and in other MCP hosts ([MCP-Server-Outside-VS-Code](MC
 
 | Kind | Tools | Served by | Available outside VS Code |
 | --- | --- | --- | --- |
-| MCP tools | 39 tools, from `xpp_create_object` to `xpp_compare_layout` | `XppVsCode.Server.exe` over stdio | Yes |
-| VS Code language model tools | `xpp_open_element`, `xpp_run_tests`, `xpp_query_data` | The extension (`vscode.lm.registerTool`) | No |
+| MCP tools | 45 listed tools, from `xpp_create_object` to `xpp_compare_layout` | `XppVsCode.Server.exe` over stdio | Yes |
+| VS Code language model tools | `xpp_open_element`, `xpp_run_tests`, `xpp_query_data`, `xpp_reconcile_data`, `xpp_deploy` | The extension (`vscode.lm.registerTool`) | No |
 
-The three VS Code tools need the extension itself: `xpp_open_element` opens an editor, `xpp_run_tests` uses the
-extension's Dataverse sign-in, and `xpp_query_data` uses the database credentials the extension keeps. In Copilot
-chat you can reference them by name in a prompt: `#xppOpenElement`, `#xppRunTests`, `#xppQueryData`.
+The five VS Code tools need the extension itself: `xpp_open_element` opens an editor, `xpp_run_tests` uses the
+extension's Dataverse sign-in, and `xpp_query_data` and `xpp_reconcile_data` use its database credentials.
+`xpp_query_data` asks you to confirm its single query; `xpp_reconcile_data` shows one confirmation listing all queries
+in the suite. `xpp_deploy` resolves the local or UDE action first, then asks you to confirm that action (package(s),
+target and sync mode, or the local full sync). In Copilot chat you can reference them by name: `#xppOpenElement`,
+`#xppRunTests`, `#xppQueryData`, `#xppReconcileData`, `#xppDeploy`.
 
 The server also serves one unlisted alias, `xpp_update_current_object`. It runs the same action as
 `xpp_update_object` and is not shown in `tools/list`.
@@ -90,6 +93,12 @@ The server also serves one unlisted alias, `xpp_update_current_object`. It runs 
 | `xpp_find_deprecations` | Upgrade readiness of a model | [Analysis](Agent-Tools-Analysis) |
 | `xpp_search_docs` | Search or fetch Microsoft Learn | [Analysis](Agent-Tools-Analysis) |
 | `xpp_get_guide` | The full F&O Studio development guide by topic | [Analysis](Agent-Tools-Analysis) |
+| `xpp_describe_data_model` | Effective fields, labels, relations, inheritance, writers and Fabric Link eligibility | [Analysis](Agent-Tools-Analysis) |
+| `xpp_generate_data_dictionary` | Reporting data dictionary in Markdown or CSV | [Analysis](Agent-Tools-Analysis) |
+| `xpp_plan_fabric_link` | Plan physical tables, inheritance dependencies and starter SQL views for Fabric or Synapse Link | [Analysis](Agent-Tools-Analysis) |
+| `xpp_assess_bi_migration` | Assess BYOD and Entity Store migration as separate pathways | [Analysis](Agent-Tools-Analysis) |
+| `xpp_generate_semantic_model` | Generate a Power BI / Fabric semantic model in PBIP/TMDL | [Analysis](Agent-Tools-Analysis) |
+| `xpp_draft_bi_security` | Draft Power BI TMDL roles and Fabric SQL row-level security | [Analysis](Agent-Tools-Analysis) |
 | `xpp_get_report_design` | Read an SSRS report and its layout in mm | [Reports](Agent-Tools-Reports) |
 | `xpp_set_report_design` | Save, generate or copy a precision design | [Reports](Agent-Tools-Reports) |
 | `xpp_render_report` | Render pages with Microsoft's report engine | [Reports](Agent-Tools-Reports) |
@@ -98,9 +107,11 @@ The server also serves one unlisted alias, `xpp_update_current_object`. It runs 
 | `xpp_build` | Build a model (LabelC + xppc) | [Build and Data](Agent-Tools-Build-and-Data) |
 | `xpp_check_best_practice` | Run xppbp on a model | [Build and Data](Agent-Tools-Build-and-Data) |
 | `xpp_package` | Create a deployable package | [Build and Data](Agent-Tools-Build-and-Data) |
+| `xpp_deploy` | Deploy locally built packages to a connected UDE and/or synchronize its database (VS Code) | [Build and Data](Agent-Tools-Build-and-Data) |
 | `xpp_diff_changes` | Elements changed in Git | [Build and Data](Agent-Tools-Build-and-Data) |
 | `xpp_run_tests` | Run SysTest classes on the environment (VS Code) | [Build and Data](Agent-Tools-Build-and-Data) |
 | `xpp_query_data` | One read-only SELECT on the business database (VS Code) | [Build and Data](Agent-Tools-Build-and-Data) |
+| `xpp_reconcile_data` | Compare BI measures; one confirmation lists the read-only AxDB queries for the suite (VS Code) | [Build and Data](Agent-Tools-Build-and-Data) |
 | `xpp_open_element` | Show an element in the editor or designer (VS Code) | [Build and Data](Agent-Tools-Build-and-Data) |
 
 ## How Copilot gets the tools
@@ -182,7 +193,8 @@ name scans stop after a few seconds and return partial results with a message; `
 
 The MCP server Copilot starts never serves business data: the data service exists only in the extension's own server
 processes, which start with `--allow-data`. `xpp_query_data` runs in the extension, asks you to confirm each query,
-and the agent never sees the connection or credentials.
+and the agent never sees the connection or credentials. `xpp_reconcile_data` also runs in the extension and shows one
+confirmation listing all queries in its suite.
 
 ## How it works
 
@@ -253,8 +265,10 @@ The log is halved when it passes 2 MB.
 - Windows only, with a D365FO configuration whose packages are on disk.
 - The metadata loads once per server process; the first call after a start waits for it.
 - Where-used, message source and obsolete-API checks are only as complete as the cross-reference database.
-- `xpp_run_tests`, `xpp_query_data` and `xpp_open_element` exist only inside VS Code.
-- The tools don't deploy or synchronize a UDE database: use [Deploy-to-Environment](Deploy-to-Environment).
+- `xpp_run_tests`, `xpp_query_data`, `xpp_reconcile_data`, `xpp_open_element` and `xpp_deploy` exist only inside VS Code.
+- The MCP server tools don't deploy or synchronize a UDE database. `xpp_deploy` is a separate VS Code language-model
+  tool; it can upload locally built packages to a connected UDE or synchronize its database after confirmation. See
+  [Agent Tools: Build and Data](Agent-Tools-Build-and-Data).
 
 ## Troubleshooting
 

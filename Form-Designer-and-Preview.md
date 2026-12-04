@@ -136,6 +136,8 @@ The preview has no settings. The **Show hidden controls and markers** check box 
 - The preview is a drawing, not a running form. There is no data, no lookups, no code, and the toolbar buttons do nothing.
 - Configuration keys are marked, not evaluated.
 - Form parts, custom controls and other control types the preview does not know are drawn as a box with their type and caption.
+- **Forthcoming (unreleased after v0.19.1):** native tree controls may show a sample hierarchy, not live business
+  data. Custom JavaScript-backed controls are placeholders in the preview; their scripts are not executed.
 - Only en-US label texts are shown.
 - Forms with more than 3,000 controls are cut off.
 

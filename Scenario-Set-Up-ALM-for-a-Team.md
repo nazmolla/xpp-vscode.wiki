@@ -149,7 +149,9 @@ Checkpoints:
 
 - The architect is read-only: it proposes, you create the models with **Create Model…**.
 - The reviewer lists changes with `xpp_diff_changes`, which needs the models in Git; run it after phase 4.
-- The release manager asks before creating a package with `xpp_package` and never deploys to production.
+- The release manager asks before creating a zip with `xpp_package`. When asked, it can use `xpp_deploy` for locally
+  built packages on a connected UDE after confirmation; it never deploys to production. Sandbox and production promotion
+  still follow the team's LCS or Power Platform admin center process.
 
 See [Copilot Agents](Copilot-Agents) and [Team Rules](Team-Rules).
 

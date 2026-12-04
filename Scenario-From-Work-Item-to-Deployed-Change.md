@@ -123,7 +123,7 @@ F&O Studio's part ends at phase 6. See [Environments and Promotion](Environments
 | 2 | **F&O Developer** | "Work item 4711: add an order status enum (Open, On hold, Released) to SalesTable and its form in ContosoExtensions, and stop invoicing in SalesFormLetter when the status is On hold. Follow the team rules." | Reads the standard elements, finds a precedent, plans the elements, creates them with `xpp_create_object` / `xpp_update_object` and labels with `xpp_create_label`, builds with `xpp_build` and runs `xpp_check_best_practice`. |
 | 2 | **F&O Test Engineer** | "Write and run tests for the order status validation." | Writes SysTest classes and runs them. |
 | 5 | **F&O Code Reviewer** | "Review this branch against main." | Lists the changes with `xpp_diff_changes`, runs best practice, performance and security checks, checks `next` calls and the team rules; read-only. |
-| 6-7 | **F&O Release Manager** | "Summarize the risk of this change for the sandbox release." | Runs the checks, summarizes `xpp_diff_changes` with database sync and security impact; asks before `xpp_package`; never deploys to production. |
+| 6-7 | **F&O Release Manager** | "Summarize the risk of this change for the sandbox release." | Runs the checks, summarizes `xpp_diff_changes` with database sync and security impact; asks before `xpp_package`; when asked, can use `xpp_deploy` for locally built packages on a connected UDE (not for sandbox or production promotion) after its resolved-plan confirmation; never deploys to production. |
 | 7 | **F&O Release Notes** | "Write release notes for work item 4711 for the sales team." | Reads the changes, commit messages and linked work items and writes user-facing notes. |
 
 Checkpoints:

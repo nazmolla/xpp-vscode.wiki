@@ -116,8 +116,10 @@ to be able to undo it all if the result is wrong.
    rules:
    - database queries (`xppQueryData`) show the read-only SELECT and wait for your confirmation; the agent never sees
      the credentials;
-   - the deployable package tool (`xpp_package`) tells the agent to create a package only when you asked for one, and
-     it never deploys.
+   - the deployable package tool (`xpp_package`) creates a zip only when you asked; it never deploys. A separate
+     `xpp_deploy` tool can upload locally built package(s) to the connected UDE or synchronize its database, but VS Code
+     first asks you to confirm the resolved action. It uploads nothing on cloud-hosted or VHD environments; local database
+     sync is a full SyncEngine sync.
 6. If the agent runs tests or you start a check in the running app while your build is newer than the last deploy,
    F&O Studio warns that the environment still runs the deployed code.
 

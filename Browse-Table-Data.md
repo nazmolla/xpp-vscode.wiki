@@ -52,6 +52,7 @@ The first 200 rows load immediately. The panel's tabs come back after a window r
 | **Refresh** | Loads the rows again with the current filters |
 | **Cancel** | Stops a running load |
 | **Open as SQL** | Opens the current view as an editable query in a new [SQL Query Panel](SQL-Query-Panel) |
+| **Trace Origin** | Opens a prompt for the [F&O BI & Fabric Analyst](Agents-for-Functional-Consultants) to trace this table |
 | Target (right) | The database and server, and the credential role on a UDE, for example `AxDB on localhost` |
 
 ### Filters

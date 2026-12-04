@@ -1,8 +1,8 @@
 # Agent Tools: Build and Data
 
 These agent tools close the loop after the agent changes code: build the model, run the best-practice checks, run the
-unit tests on the environment, list what changed in Git, create a deployable package, look at business data, and show
-the user an element in the editor. For the overview and the guarantees, see [MCP-Agent-Tools](MCP-Agent-Tools).
+unit tests on the environment, list what changed in Git, create or deploy packages, synchronize the database, look at
+business data, and show the user an element in the editor. For the overview and the guarantees, see [MCP-Agent-Tools](MCP-Agent-Tools).
 
 | Tool | Purpose | Where it runs |
 | --- | --- | --- |
@@ -12,11 +12,13 @@ the user an element in the editor. For the overview and the guarantees, see [MCP
 | `xpp_diff_changes` | List the elements of your models that changed in Git | MCP server |
 | `xpp_run_tests` | Run SysTest classes on the environment's cloud runtime | VS Code extension |
 | `xpp_query_data` | Run one read-only SELECT on the environment's business database | VS Code extension |
+| `xpp_reconcile_data` | Compare BI measure values with read-only AxDB SELECT queries | VS Code extension |
+| `xpp_deploy` | Deploy locally built packages to a connected UDE and/or synchronize its database; confirmation required | VS Code extension |
 | `xpp_open_element` | Show an element in the X++ code editor or designer | VS Code extension |
 
-The last three are VS Code language model tools: they are registered by the extension and don't exist when the server
-runs in another MCP host ([MCP-Server-Outside-VS-Code](MCP-Server-Outside-VS-Code)). You can reference them in a chat
-prompt as `#xppRunTests`, `#xppQueryData` and `#xppOpenElement`.
+These five are VS Code language model tools: they are registered by the extension and don't exist when the server runs
+in another MCP host ([MCP-Server-Outside-VS-Code](MCP-Server-Outside-VS-Code)). You can reference them in a chat
+prompt as `#xppRunTests`, `#xppQueryData`, `#xppReconcileData`, `#xppDeploy` and `#xppOpenElement`.
 
 ## When the agent uses them
 
@@ -27,10 +29,15 @@ prompt as `#xppRunTests`, `#xppQueryData` and `#xppOpenElement`.
 - For a code review or a pull request description: `xpp_diff_changes`, then `xpp_read_object` on each element.
 - Only when you ask for a package: `xpp_package`. It does not deploy anything.
 - While investigating behaviour: `xpp_query_data`, after you confirm the query.
+- When reconciling a BI / Fabric measure: `xpp_reconcile_data` compares a supplied BI value with AxDB; VS Code shows
+  one confirmation for the whole suite, listing all queries before any run.
 - When you ask to see code: `xpp_open_element`, never the metadata `.xml` file.
 
-The agent does not deploy or synchronize a UDE database with these tools. You deploy with
-[Deploy-to-Environment](Deploy-to-Environment).
+The agent can use `xpp_deploy` when you ask it to deploy or synchronize. VS Code first shows one confirmation for the
+resolved action. On a UDE, that names the locally built package(s), target and database-sync mode, or the sync scope
+when `syncOnly=true`. On a cloud-hosted or VHD environment, nothing is uploaded: packages run from disk after build;
+a requested sync is a full local SyncEngine sync. `xpp_package` remains a separate zip-creation tool and does not
+deploy. See [Deploy-to-Environment](Deploy-to-Environment).
 
 ## Before you start
 
@@ -126,6 +133,31 @@ that the package contains the last build, and the end of the script's log. Packa
 `%LOCALAPPDATA%\XppVsCode\packages\<yyyyMMdd-HHmmss>`.
 
 UI equivalent: [Create-Deployment-Package](Create-Deployment-Package).
+
+## xpp_deploy
+
+Deploys locally built custom package(s) to the connected unified developer environment (UDE), and/or synchronizes
+its database. It does not run the X++ build; run `xpp_build` first. The confirmation is prepared from the resolved plan
+and names the action that will actually run.
+
+| Parameter | Type | Meaning |
+| --- | --- | --- |
+| `models` | string[] | Optional custom model or package names. For a UDE deployment, omission uses the active project's model, or the sole built package when no project is active. If several built packages exist without a project, pass the names explicitly. |
+| `dbSync` | string | `Module` (default), `Full` or `None`. On deployment, controls the database sync after upload. |
+| `syncOnly` | boolean | `true` synchronizes without uploading packages. Default false. `dbSync=None` with `syncOnly=true` is rejected. |
+
+UDE behavior:
+
+- With `syncOnly=false` (default), uploads the selected locally built package(s). `dbSync=Module` requests a module sync for those packages; `Full` syncs all modules; `None` skips database sync. The confirmation identifies the resolved package(s), selected UDE and sync mode.
+- With `syncOnly=true`, no package is uploaded. `Module` needs `models` or an active project's model; `Full` syncs all modules. The confirmation names the sync scope.
+
+Cloud-hosted and VHD behavior is different: packages run from disk after `xpp_build`, so there is no cloud upload. If the
+resolved action includes a sync, F&O Studio runs a full local SyncEngine sync even when `dbSync=Module`; `dbSync=None`
+without `syncOnly` means there is nothing to deploy or synchronize. The confirmation explicitly says that nothing is
+uploaded for a local sync.
+
+This tool does not consume the zip created by `xpp_package`; it deploys built package folders. It asks for confirmation
+before an upload or sync. With a local no-op (`dbSync=None` and `syncOnly=false`), there is nothing to confirm.
 
 ## xpp_diff_changes
 
@@ -242,6 +274,40 @@ Answers: `Opened <name> in the X++ code editor at line N.` (with `method ... not
 `AMBIGUOUS: <name> exists as AxTable, AxForm; pass objectType.` Without a method or text, non-class elements open in
 their designer. See [Open-Element](Open-Element) and [X++-Code-View](XPP-Code-View).
 
+## xpp_reconcile_data
+
+Compares a BI, Power BI, Fabric or DAX measure value you provide with one numeric result from an AxDB query. It reports
+the F&O value, absolute and percentage variance, pass/fail against the tolerance, and diagnostic hints for common
+F&O differences such as `DATAAREAID`, one-to-many join fan-out, `AmountCur` versus `AmountMST`, date-effective rows,
+UTC cutoffs and Fabric Link `IsDelete` or duplicate rows. It does not retrieve the BI value itself.
+
+| Input field | Meaning |
+|---|---|
+| `checks` | Array of checks. Each check has `name`, `fnoSql` (one read-only query returning a numeric value), `expectedValue` (the BI-side value), and optional `toleranceAbs` (default `0.01`) or `tolerancePct` (fraction, e.g. `0.001` for 0.1%). |
+
+Example:
+
+```json
+{
+  "checks": [{
+    "name": "Invoiced amount for one company",
+    "fnoSql": "SELECT SUM(AMOUNTMST) FROM CUSTINVOICEJOUR WHERE DATAAREAID = 'usmf'",
+    "expectedValue": 1250.00,
+    "toleranceAbs": 0.01
+  }]
+}
+```
+
+Before execution, VS Code shows one suite-level confirmation listing every check and its SQL; it is not a separate
+confirmation per query. After approval, each query is read-only and rolled back; the agent does not receive credentials. Database access is required (see [Database Access](Database-Access)). A run accepts at
+most 50 checks; split larger suites. A query returning no rows or `NULL` fails instead of being treated as zero, and
+the query should return one numeric aggregate. Canceling stops the run. The report is a reconciliation aid, not proof
+that a BI measure or F&O business definition is correct.
+
+For a reusable suite, save JSON as `.fno-reconcile.json` and run **F&O Studio: Run Reconciliation Suite…** from the
+Command Palette or Dynamics 365 > Data. The command opens the Markdown report in an editor. The agent can also call
+`#xppReconcileData` after preparing the check definitions.
+
 ## How it works
 
 - `xpp_build`, `xpp_check_best_practice` and `xpp_package` pass their arguments to the bridge actions `build`,
@@ -254,7 +320,9 @@ their designer. See [Open-Element](Open-Element) and [X++-Code-View](XPP-Code-Vi
   ([ChangedElementsReport.cs](https://github.com/nazmolla/xpp-vscode/blob/main/server/Ported/Tools/ChangedElementsReport.cs)),
   which runs `git`. The base branch name is validated before it is used.
 - `xpp_run_tests` is registered in [src/tests.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/tests.ts),
-  `xpp_query_data` in [src/database/queryTool.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/database/queryTool.ts)
+  `xpp_deploy` in [src/pac.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/pac.ts),
+  `xpp_query_data` in [src/database/queryTool.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/database/queryTool.ts),
+  `xpp_reconcile_data` in [src/database/reconcileTool.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/database/reconcileTool.ts)
   (`readOnlyQuery` in `core/src/data/client.ts`, server side `DataQueryService`), and `xpp_open_element` in
   [src/goTo.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/goTo.ts). Their definitions are in
   `contributes.languageModelTools` of `package.json`.
@@ -268,7 +336,7 @@ their designer. See [Open-Element](Open-Element) and [X++-Code-View](XPP-Code-Vi
   ([Synchronize-Database](Synchronize-Database)).
 - `xpp_package` packages the last build; it does not build first.
 - `xpp_run_tests` tests the deployed code, not your local build.
-- `xpp_query_data` is read-only and row-limited; it can't change data.
+- `xpp_query_data` is read-only and row-limited; it can't change data. `xpp_deploy` requires a resolved-plan confirmation and a connected UDE for cloud deployment.
 
 ## Troubleshooting
 

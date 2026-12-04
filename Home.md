@@ -58,6 +58,8 @@ F&O Studio brings Dynamics 365 Finance & Operations (X++) development to VS Code
 
 **Data:** [Database access](Database-Access) · [Browse Table Data](Browse-Table-Data) · [SQL query panel](SQL-Query-Panel) · [Explain plan](Explain-Plan) · [Database performance insights](Database-Performance-Insights) · [Open in SSMS](Open-in-SSMS) · [Try Data Entity (OData)](Try-Data-Entity-OData) · [Try Service Operation](Try-Service-Operation)
 
+**BI, analytics and Microsoft Fabric / Synapse Link (v0.19.0–0.19.1):** The [F&O BI & Fabric Analyst](Agents-for-Functional-Consultants) traces tables, extensions, labels, relations and X++ writers. Use [Agent Tools: Analysis](Agent-Tools-Analysis) for the six BI MCP tools, their inputs and a recommended workflow; [Agent Tools: Build and Data](Agent-Tools-Build-and-Data) documents `xpp_reconcile_data`. The ERD adds **Copy SQL Join**, **Data Dictionary…** and **Trace Origin**; Browse Table Data adds **Trace Origin**. [Command Reference](Command-Reference) lists the BI planning, export, generation and reconciliation commands. BI RLS output is draft only; regenerate scripts created by 0.19.0 and review security before use.
+
 **Performance:** [Analyze Performance](Analyze-Performance) · [Performance rules reference](Performance-Rules-Reference) · [Analyze Trace](Analyze-Trace) · [Telemetry queries](Telemetry-Queries)
 
 **Review and release:** [Review My Changes](Review-My-Changes) · [Show Changed Elements](Show-Changed-Elements) · [Pre-Deploy Checklist](Pre-Deploy-Checklist) · [Upgrade Readiness](Upgrade-Readiness) · [Standard code drift](Standard-Code-Drift) · [Results view](Results-View)

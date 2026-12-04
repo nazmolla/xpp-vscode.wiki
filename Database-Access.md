@@ -3,7 +3,8 @@
 F&O Studio reads (and, if you ask for it, changes) the business database of your active environment. All data
 features use this access: [Browse Table Data](Browse-Table-Data), the [SQL Query Panel](SQL-Query-Panel),
 [Explain Plan](Explain-Plan), [Database Performance Insights](Database-Performance-Insights),
-[Open in SSMS](Open-in-SSMS) and the agent tool `xpp_query_data`. On a cloud-hosted or VHD environment it connects to
+[Open in SSMS](Open-in-SSMS), the agent tool `xpp_query_data`, and BI measure reconciliation with `xpp_reconcile_data`.
+On a cloud-hosted or VHD environment it connects to
 the local AxDB with Windows authentication. On a unified developer environment (UDE) it requests temporary
 just-in-time (JIT) SQL credentials, the same request Visual Studio's Power Platform Tools make, and keeps them in VS
 Code's secret storage until they expire.
@@ -12,7 +13,8 @@ Code's secret storage until they expire.
 
 - You want to see the rows behind a form, check setup, or confirm what your code wrote.
 - You investigate a performance problem and need query plans or the database's own statistics.
-- A Copilot agent needs to look at real data (it asks you before each query).
+- A Copilot agent needs to look at real data. `xpp_query_data` asks before its query; `xpp_reconcile_data` shows one
+  confirmation listing every query in the reconciliation suite.
 - You want to open the same database in SQL Server Management Studio without copying passwords around by hand.
 
 ## Before you start
@@ -184,15 +186,19 @@ running SQL command.
 ### Separation from the MCP server
 
 The MCP server that Copilot starts ([MCP Agent Tools](MCP-Agent-Tools)) is launched without `--allow-data`. It answers
-`xpp/data` with "Method not found". Agents read data only through `xpp_query_data`, a VS Code language model tool the
-extension registers ([src/database/queryTool.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/database/queryTool.ts)):
+`xpp/data` with "Method not found". Agents read business data only through VS Code language model tools registered by
+the extension: `xpp_query_data` ([src/database/queryTool.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/database/queryTool.ts))
+and `xpp_reconcile_data` ([src/database/reconcileTool.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/database/reconcileTool.ts)).
 
-- You confirm each query; the confirmation shows the SQL.
-- It runs read-only (never with changes allowed), 50 rows by default, at most 500.
-- The result is tab-separated text cut at 20,000 characters.
-- Without access it answers `NO DATABASE ACCESS` and tells the agent to ask you to run
+- `xpp_query_data`: you confirm each query; the confirmation shows the SQL. It runs read-only (never with changes
+  allowed), 50 rows by default, at most 500. The result is tab-separated text cut at 20,000 characters.
+- `xpp_reconcile_data`: one VS Code confirmation lists all AxDB queries in the suite; after approval it compares each
+  query's numeric result with its expected value. It accepts up to 50 checks per run.
+- Without database access, the data tool answers `NO DATABASE ACCESS` and tells the agent to ask you to run
   **F&O Studio: Request Database Credentials**.
 - The agent never sees the server name, user or password.
+- Both are read-only and rolled back; the agent never receives credentials. See
+  [Agent Tools: Build and Data](Agent-Tools-Build-and-Data) for reconciliation input and output details.
 
 See [Agent Tools: Build and Data](Agent-Tools-Build-and-Data) and [Security Model](Security-Model).
 

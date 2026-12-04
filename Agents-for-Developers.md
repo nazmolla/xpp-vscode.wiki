@@ -3,7 +3,7 @@
 F&O Studio's developer agents are Copilot personas for X++ work: building features, reviewing changes, tracking down
 errors, tuning performance, preparing upgrades, writing tests and reports, and releasing. Each one follows its own
 working method, uses the F&O Studio agent tools on the real metadata, and hands off to the next agent when its step is
-done. Four more agents (Solution Designer, Architect, Security & License, Integration) serve developers and
+done. Five shared agents (Solution Designer, Architect, Security & License, Integration, and BI & Fabric Analyst) serve developers and
 functional consultants alike and are described here too.
 
 For how agents are picked, routed and kept under control, see [Copilot Agents](Copilot-Agents).
@@ -39,6 +39,7 @@ For how agents are picked, routed and kept under control, see [Copilot Agents](C
 | [F&O Architect](#fo-architect) | No | Decisions across models, integrations, ALM | Solution Designer |
 | [F&O Security & License](#fo-security--license) | No | Access, roles, license cost, SoD, gaps | Developer |
 | [F&O Integration](#fo-integration) | Yes, with permission | Entities, services, business events, integration errors | Data Migration |
+| [F&O BI & Fabric Analyst](Agents-for-Functional-Consultants#fo-bi--fabric-analyst) | No | Trace F&O data into reporting; plan Fabric/Synapse Link, semantic models and migration | Developer, Integration |
 
 "Yes, with permission" means the agent changes things only after you explicitly allow it, and only in a development,
 sandbox or build environment, never in production. If it doesn't know the environment type, it asks and treats it as
@@ -345,9 +346,11 @@ How it works:
    `xpp_analyze_security` (`op=gaps`), labels.
 2. Summarizes the changes (`xpp_diff_changes`) with their risk: data model changes needing database sync, security
    changes, integrations, upgrade risks.
-3. Creates the deployable package with `xpp_package` (the tool asks you first).
-4. Deploys and syncs only to development, sandbox or build environments and only with your permission. Production
-   goes through Lifecycle Services or the Power Platform admin center by your organization's process.
+3. Creates a separate deployable zip with `xpp_package` when you ask; that tool does not deploy.
+4. When you ask to deploy or synchronize a connected UDE, uses `xpp_deploy` on locally built package(s). VS Code first
+   shows the resolved package(s), target and sync mode (or the sync scope) for your confirmation. The tool does not run
+   the X++ build; build first. Production goes through Lifecycle Services or the Power Platform admin center by your
+   organization's process.
 
 Output: a release summary: checks with results, changes and risk, package path, deployment steps and rollback notes.
 

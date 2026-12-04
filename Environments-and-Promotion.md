@@ -57,9 +57,10 @@ Developer machine ──build──> UDE (Deploy Models to Environment)         
 5. **Test and sign off** in the sandbox.
 6. **Deploy to production** with the same package, through the same channel, by your change process.
 
-Steps 3 to 6 are not done by F&O Studio. The **F&O Release Manager** agent follows the same rule: it deploys and
-synchronizes only to development, sandbox or build environments with the user's permission, and says that production
-goes through Lifecycle Services or the Power Platform admin center by the customer's process.
+Steps 3 to 6 are not done by F&O Studio. For development, the **F&O Release Manager** can use `xpp_deploy` to upload
+locally built packages to the connected UDE or synchronize its database after the resolved action is confirmed. It does
+not promote packages to sandbox or production; those still go through Lifecycle Services or the Power Platform admin
+center by the customer's process.
 
 ## Deploying to your UDE
 

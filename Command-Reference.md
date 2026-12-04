@@ -243,6 +243,12 @@ The same build, deploy and sync actions are also available as VS Code tasks of t
 | Command | ID | Where | Page |
 | --- | --- | --- | --- |
 | Browse Table Data | `xpp.database.browseTable` | Palette; AE menu and Project menu on tables; Designer menu; D365 view > Data; Database menu; walkthrough | [Browse-Table-Data](Browse-Table-Data) |
+| Export Data Dictionary… | `xpp.exportDataDictionary` | Palette; Dynamics 365 > Data; table/data-entity context | [Agent-Tools-Analysis](Agent-Tools-Analysis) |
+| Plan Fabric / Synapse Link… | `xpp.planFabricLink` | Palette; Dynamics 365 > Data; table, data entity, form or model context | [Agent-Tools-Analysis](Agent-Tools-Analysis) |
+| Assess BYOD & Entity Store Migration… | `xpp.assessBiMigration` | Palette; Dynamics 365 > Data; model context | [Agent-Tools-Analysis](Agent-Tools-Analysis) |
+| Generate Semantic Model (TMDL)… | `xpp.generateSemanticModel` | Palette; Dynamics 365 > Data; table or data entity context | [Agent-Tools-Analysis](Agent-Tools-Analysis) |
+| Draft BI Row-Level Security… | `xpp.draftBiSecurity` | Palette; Dynamics 365 > Data; table or security-role context | [Agent-Tools-Analysis](Agent-Tools-Analysis) |
+| Run Reconciliation Suite… | `xpp.database.reconcileSuite` | Palette; Dynamics 365 > Data | [Agent-Tools-Build-and-Data](Agent-Tools-Build-and-Data) |
 | New SQL Query | `xpp.database.newQuery` | Palette; D365 view > Data; Database menu; walkthrough | [SQL-Query-Panel](SQL-Query-Panel) |
 | Database Performance Insights | `xpp.database.insights` | Palette; D365 view > Data (as "Performance Insights…"); Database menu | [Database-Performance-Insights](Database-Performance-Insights) |
 | Request Database Credentials | `xpp.database.requestCredentials` | Palette; Database menu (UDE and sandbox) | [Database-Access](Database-Access) |
@@ -257,6 +263,23 @@ The same build, deploy and sync actions are also available as VS Code tasks of t
 "Database menu" is the quick pick that **Database** opens: Browse Table Data…, New SQL Query, Performance Insights…,
 Test Connection, Open in SQL Server Management Studio, Copy Connection Detail…, and, on unified developer and sandbox
 environments, Request Database Credentials… and Forget Credentials.
+
+### BI command workflows
+
+- **Export Data Dictionary…** asks whether to document tables, data entities or a model, then asks for Markdown or
+  CSV and a label language. The generated content opens in an editor.
+- **Plan Fabric / Synapse Link…** starts from a table, entity, form, model or names you enter; choose Fabric or
+  Synapse Link. The report opens in an editor.
+- **Assess BYOD & Entity Store Migration…** selects custom models, a model or specific entities/measurements, then
+  Markdown or CSV. The two legacy paths are reported separately.
+- **Generate Semantic Model (TMDL)…** asks for a model name, table/entity inputs, storage mode and label language.
+  Preview the summary, or choose a folder to save the generated TMDL files.
+- **Draft BI Row-Level Security…** asks for F&O roles, optional tables and an output target. For TMDL roles, use the
+  same language and storage mode as the semantic model; you can save the TMDL files into that model folder. Review
+  the SQL/TMDL summary; this is a draft, not effective security.
+- **Run Reconciliation Suite…** opens a `.json` suite, checks database access and opens a Markdown result. Review
+  the suite file and queries before starting it; the separate chat tool `xpp_reconcile_data` shows one confirmation
+  listing all suite queries before running any of them.
 
 ## Performance
 

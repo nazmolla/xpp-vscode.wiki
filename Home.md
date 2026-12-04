@@ -37,6 +37,10 @@ F&O Studio brings Dynamics 365 Finance & Operations (X++) development to VS Code
 | Join a team | [Onboard to an existing codebase](Scenario-Onboard-to-an-Existing-Codebase) |
 | Set up source control and pipelines | [Set up ALM for a team](Scenario-Set-Up-ALM-for-a-Team) |
 | Take a work item to production | [From work item to deployed change](Scenario-From-Work-Item-to-Deployed-Change) |
+| Trace a report value to F&O metadata and code | [Trace a BI measure to its F&O source](Scenario-Trace-a-BI-Measure-to-FnO-Source) |
+| Plan external reporting tables | [Plan Fabric or Synapse Link](Scenario-Plan-Fabric-and-Synapse-Link) |
+| Assess legacy BI feeds | [Assess BYOD and Entity Store migration](Scenario-Assess-BYOD-and-Entity-Store-Migration) |
+| Compare measures and hand off security | [Reconcile a measure and review BI security](Scenario-Reconcile-a-Measure-and-Review-BI-Security) |
 
 ## Features
 
@@ -58,7 +62,9 @@ F&O Studio brings Dynamics 365 Finance & Operations (X++) development to VS Code
 
 **Data:** [Database access](Database-Access) · [Browse Table Data](Browse-Table-Data) · [SQL query panel](SQL-Query-Panel) · [Explain plan](Explain-Plan) · [Database performance insights](Database-Performance-Insights) · [Open in SSMS](Open-in-SSMS) · [Try Data Entity (OData)](Try-Data-Entity-OData) · [Try Service Operation](Try-Service-Operation)
 
-**BI, analytics and Microsoft Fabric / Synapse Link (v0.19.0–0.19.1):** The [F&O BI & Fabric Analyst](Agents-for-Functional-Consultants) traces tables, extensions, labels, relations and X++ writers. Use [Agent Tools: Analysis](Agent-Tools-Analysis) for the six BI MCP tools, their inputs and a recommended workflow; [Agent Tools: Build and Data](Agent-Tools-Build-and-Data) documents `xpp_reconcile_data`. The ERD adds **Copy SQL Join**, **Data Dictionary…** and **Trace Origin**; Browse Table Data adds **Trace Origin**. [Command Reference](Command-Reference) lists the BI planning, export, generation and reconciliation commands. BI RLS output is draft only; regenerate scripts created by 0.19.0 and review security before use.
+**BI, analytics and Microsoft Fabric / Synapse Link (v0.19.0–0.19.1):** Start at [BI and Fabric Analytics](BI-and-Fabric-Analytics), or follow the [BI reporting scenarios](Scenario-Trace-a-BI-Measure-to-FnO-Source). The [F&O BI & Fabric Analyst](Agents-for-Functional-Consultants) traces tables, extensions, labels, relations and X++ writers. Use [Agent Tools: Analysis](Agent-Tools-Analysis) for the six BI MCP tools and [Agent Tools: Build and Data](Agent-Tools-Build-and-Data) for `xpp_reconcile_data`. The ERD adds **Copy SQL Join**, **Data Dictionary…** and **Trace Origin**; Browse Table Data adds **Trace Origin**. [Command Reference](Command-Reference) lists the BI planning, export and generation commands. BI RLS output is draft only; regenerate scripts created by 0.19.0 and review security before use.
+
+**Forthcoming, unreleased:** [Custom controls, resources, native trees and XDS](Forthcoming-Custom-Controls-Resources-Native-Trees-and-XDS) describes manual authoring boundaries and the New Element UI's XDS defaults. These capabilities are not part of v0.19.1.
 
 **Performance:** [Analyze Performance](Analyze-Performance) · [Performance rules reference](Performance-Rules-Reference) · [Analyze Trace](Analyze-Trace) · [Telemetry queries](Telemetry-Queries)
 

@@ -170,14 +170,13 @@ New Element has no settings of its own.
 - The `Report` entry gives an empty report; use **Report (wizard)** for a working report.
 - Elements go only to your own models.
 
-## Forthcoming: resources, controls and XDS metadata
+## Forthcoming: custom controls and XDS metadata
 
 **Unreleased; not available in v0.19.1.** The following work is forthcoming; do not assume
 these entries or tools are available in the version you have installed. Check the release notes before trying them.
 
-- Planned manual resources include individual HTML, JavaScript and CSS `AxResource` metadata elements. Their content
-  is separate from the metadata element. The planned tools are `xpp_read_resource` and `xpp_write_resource`; they
-  read or replace resource content but do not deploy it to an environment.
+- New Element does not create HTML, JavaScript or CSS resources (`AxResource`); a developer creates them manually, for
+  example in Visual Studio.
 - A custom JavaScript-backed form control is a last resort: first establish that a standard/native control or an
   existing extensible control cannot meet the requirement. The preview represents custom controls as placeholders
   and does not execute their scripts.

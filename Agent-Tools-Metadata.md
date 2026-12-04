@@ -423,25 +423,22 @@ Excludes an element from the active project and keeps it in the model, like Visu
 | --- | --- | --- |
 | `objectType`, `objectName` (required) | string | The element |
 
-## Forthcoming: Manual Resources and XDS primitives
+## Forthcoming: custom controls and XDS primitives
 
 **Unreleased; not part of v0.19.1.** These notes describe planned MCP capabilities only. Do not treat them as available in
-a released extension. No wizard is documented here, and these tools do not deploy their local metadata or content or
-promise deployed runtime behavior.
+a released extension. No wizard is documented here, and these tools do not deploy metadata or promise deployed runtime
+behavior.
 
-### Manual web resources (`AxResource`)
+### Custom controls and their resources
 
-- Create a resource with `xpp_create_object` using `objectType: "AxResource"` and `properties.FileName` plus
-  `properties.TypeOfResource`. Use a plain filename: `.htm`/`.html` maps to `Html`, `.js` to `Scripts`, and `.css`
-  to `Styles`; the type must match the extension. The new descriptor has empty content.
-- `xpp_read_resource` reads the content in pages. Pass `objectName`, and optionally `offset` and `limit`; the response
-  supplies `nextOffset` when more remains. Offsets and limits count UTF-16 code units; `limit` is between 2 and 40,000
-  (default 40,000).
-- `xpp_write_resource` takes `objectType: "AxResource"`, `objectName` and the complete replacement `content` for an
-  existing resource in a custom model. The maximum is 1 MiB of UTF-8 bytes. It writes resource content only; it does not
-  deploy the resource to an environment.
-- These tools do not create or endorse a custom JavaScript control. Prefer standard/native controls and existing
-  extensible controls first; custom JavaScript is a last resort and the form preview does not execute it.
+- A custom JavaScript-backed form control is a last resort: first establish that a standard/native control or an
+  existing extensible control cannot meet the requirement.
+- Form control metadata for `controlType: "Custom"` accepts `extension`, `extensionProperties`, and the forthcoming
+  `extensionPropertyTypes` (a `CompilerBaseType` per property; default `String`) and `extensionComponents`.
+  `xpp_get_form_layout` shows each custom control's extension and typed properties.
+- The control's HTML, JavaScript and CSS resources (`AxResource`) are **created manually by the developer**, for example
+  in Visual Studio. F&O Studio's tools don't create resources or write their content, and agents only describe what
+  each resource must contain. The form preview shows custom controls as placeholders and never runs their scripts.
 
 ### XDS policy metadata (`AxSecurityPolicy`)
 
@@ -457,18 +454,8 @@ promise deployed runtime behavior.
   restriction: an `xpp_create_object` call can explicitly supply `Enabled=Yes`. Review the policy, constrained entities
   and query with a security specialist, then test effective access in a non-production environment. The BI security
   draft generator still inventories XDS but does not translate it into BI predicates.
-
-### Tool writes, local files, scope and checkpoints
-
-`xpp_create_object` and `xpp_write_resource` are tool-mediated writes: metadata goes through the metadata API, and
-resource bytes through the resource provider. When called by an agent they are subject to Copilot scope and checkpoint
-handling; resource checkpoints include the descriptor and content. A new element joins the allowed scope, while edits
-to an existing element must be in scope.
-
-Editing a resource content file directly on disk is a separate file operation, not an `xpp_write_resource` tool call.
-It bypasses the MCP tool's scope/checkpoint checks and activity logging/diff snapshots; review that local file change
-through Git or your normal file-review workflow. Neither the tools nor direct metadata edits deploy a resource or prove
-that an XDS policy will take effect.
+- Policy writes go through the metadata API and, when an agent makes them, through Copilot scope and checkpoints like
+  any other element.
 
 ## How it works
 

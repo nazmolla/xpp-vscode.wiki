@@ -26,6 +26,10 @@
 - [Onboard to a codebase](Scenario-Onboard-to-an-Existing-Codebase)
 - [Set up ALM](Scenario-Set-Up-ALM-for-a-Team)
 - [Work item to deployment](Scenario-From-Work-Item-to-Deployed-Change)
+- [Trace BI measure to F&O source](Scenario-Trace-a-BI-Measure-to-FnO-Source)
+- [Plan Fabric or Synapse Link](Scenario-Plan-Fabric-and-Synapse-Link)
+- [Assess BYOD and Entity Store](Scenario-Assess-BYOD-and-Entity-Store-Migration)
+- [Reconcile measure and review BI security](Scenario-Reconcile-a-Measure-and-Review-BI-Security)
 
 **Features**
 - [Environments](Connect-to-Environment)
@@ -34,6 +38,8 @@
 - [Designers](Element-Designer)
 - [Code](XPP-Code-View)
 - [Creating elements](New-Element)
+- [BI and Fabric Analytics](BI-and-Fabric-Analytics)
+- [Forthcoming: custom controls, resources, trees and XDS](Forthcoming-Custom-Controls-Resources-Native-Trees-and-XDS)
 - [Productivity](Search-Code)
 - [Build and deploy](Build-Project-and-Model)
 - [Tests](Run-Tests)

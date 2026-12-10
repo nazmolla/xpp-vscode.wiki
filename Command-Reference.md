@@ -53,6 +53,7 @@ editor commands, which F&O Studio provides the X++ results for. See [Go-to-Defin
 | Select Environment… | `xpp.selectEnvironment` | Palette; D365 view > Environment; Environment status bar menu; walkthrough | [Select-Environment](Select-Environment) |
 | Environment… | `xpp.environment.menu` | Palette; Status bar (environment name) | [Select-Environment](Select-Environment) |
 | Check Environment Connection | `xpp.checkEnvironment` | Palette; D365 view > Environment; Environment status bar menu | [Connect-to-Environment](Connect-to-Environment) |
+| Switch Account | `xpp.switchAccount` | Palette; D365 view > Environment (as "Switch Account…", UDE); Environment status bar menu (UDE); "Use Another Account" on sign-in errors | [Sign-In-and-Authentication](Sign-In-and-Authentication) |
 | Show Active Environment | `xpp.showEnvironment` | Palette; D365 view > Environment (as "Show Active Configuration"); Environment status bar menu | [Select-Environment](Select-Environment) |
 | Check Environment Application Version | `xpp.checkVersion` | Palette (UDE); Environment status bar menu (as "Check Application Version") | [Version-Drift-Guard](Version-Drift-Guard) |
 | Clean Up Old Application Versions… | `xpp.cleanUpOldVersions` | Palette (UDE); D365 view > Environment (as "Clean Up Old Versions…"); Environment status bar menu | [Version-Drift-Guard](Version-Drift-Guard) |

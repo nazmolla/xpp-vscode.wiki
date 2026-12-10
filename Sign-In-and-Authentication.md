@@ -25,7 +25,19 @@ Read this page when:
 3. Sign in with the account that has access to the environment.
 4. VS Code keeps the session. Later commands for the same org reuse it without a prompt.
 
-To see or sign out of the session, use VS Code's **Accounts** menu (the person icon in the activity bar).
+To see or sign out of the session, use VS Code's **Accounts** menu (the person icon in the activity bar). The environment's status bar tooltip and **Check Environment Connection** show which account F&O Studio signed in with.
+
+### Switch to another account
+
+VS Code remembers the account F&O Studio picked and reuses it without asking. If you signed in with the wrong account:
+
+1. Run **F&O Studio: Switch Account** (environment menu in the status bar, **Environment** group of the Dynamics 365 view, or the Command Palette). When signing in or connecting fails because of the account, the error also offers **Use Another Account**, and a failed **Connect to Environment** has **Use Another Account…** next to **Retry** in the Dynamics 365 view.
+2. VS Code shows its account picker. Pick the right account, or **Sign in to another account** and sign in with it in the browser.
+3. F&O Studio uses that account from then on. After **Use Another Account**, **Connect to Environment** and **Check Environment Connection** run again with the new account. Other commands also run again when you started them from the error.
+
+If the browser signs you in with the wrong account automatically (Windows single sign-on), choose **Use another account** on the Microsoft sign-in page, or sign in from a private browser window.
+
+On versions before 0.21.3, which don't have **Switch Account**, run **Accounts: Manage Extension Account Preferences** from the Command Palette, pick **F&O Studio** and choose the account (or **Use a new account**). Or sign out of the wrong account in the **Accounts** menu, which also signs out other extensions that use it.
 
 ### What signs in, and to what
 
@@ -73,10 +85,11 @@ Each Dataverse sign-in asks VS Code for a session with the scope of that org (`<
 
 ## How it works
 
-The sign-in is in [src/ude.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/ude.ts):
+The sign-in is in [src/account.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/account.ts) and [src/ude.ts](https://github.com/nazmolla/xpp-vscode/blob/main/src/ude.ts):
 
 - `getDataverseToken(url)` calls VS Code's authentication API, `vscode.authentication.getSession('microsoft', scopes, { createIfNone: true })`, with the scope `<url>/.default`. When `xpp.auth.clientId` is set, the scope `VSCODE_CLIENT_ID:<id>` is added, which tells VS Code's Microsoft provider to use that app.
 - `getDataverseTokenSilently(url)` asks with `{ silent: true }` and returns nothing instead of prompting.
+- **Switch Account** asks with `{ clearSessionPreference: true, createIfNone: true }`: VS Code forgets the account it remembered for F&O Studio and shows its account picker. The account is remembered per extension, not per org, so the choice applies to every environment.
 - `dataverseTokens` wraps both as the `TokenProvider` the core library expects (`interactive: true` or `false`).
 
 The core library ([core/src/host.ts](https://github.com/nazmolla/xpp-vscode/blob/main/core/src/host.ts), [core/src/dataverse.ts](https://github.com/nazmolla/xpp-vscode/blob/main/core/src/dataverse.ts)) never signs in or shows UI itself: the host passes in the token provider. The same core is used by hosts outside VS Code (such as a Claude Code plugin), which supply their own sign-in. See [Core Library](Core-Library).
@@ -106,8 +119,8 @@ The MCP server that Copilot uses gets no token: its tools work on local metadata
 |---|---|---|
 | "Not signed in to https://yourorg.crm.dynamics.com." | You cancelled or closed the sign-in | Run the command again and complete the sign-in. |
 | The sign-in fails with a consent or "application is blocked" error from Microsoft Entra | Your tenant blocks VS Code's default app | Set `xpp.auth.clientId` to an app your tenant allows. |
-| `... returned 401` or `403` from Dataverse | The account has no access to the org, or lacks rights for the action | Sign out from the Accounts menu and sign in with the right account; ask for access to the environment. |
-| You signed in with the wrong account | VS Code reuses the session for that org | Sign out of that account in the Accounts menu, then run the command again. |
+| `... returned 401` or `403` from Dataverse | The account has no access to the org, or lacks rights for the action | Click **Use Another Account** on the error (or run **Switch Account**) and pick the right account; ask for access to the environment. |
+| You signed in with the wrong account | VS Code reuses the account F&O Studio picked first | Run **F&O Studio: Switch Account** and pick the right account ([Switch to another account](#switch-to-another-account)). |
 | No drift warning although the environment changed version | No session yet; the guard only asks silently | Run **Check Environment Connection** once. |
 | `pac` uses another account than F&O Studio | `pac` signs in separately | **Sign In to Environment (pac)** > **Sign In Again**. |
 
